@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF Markup</title>
+<meta name="description" content="Draw, highlight and write on PDFs in your browser. Free, and your files never leave your device.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, practical markup desk — the tool does the talking.
+   IDEA: a red pen on a stack of printed pages lying on a drafting desk.
+   PICTURE: the PDF pages themselves, large, already marked up.
+   COLOUR and TYPE: warm stone desk, white paper, markup red accent; Instrument Sans.
+   LAYOUT: one sticky tool rail on top, pages centred below; rail scrolls sideways on phones. */
+:root{color-scheme:light dark;--desk:light-dark(#d9d5cd,#1d1c1a);--panel:light-dark(#fbfaf7,#2b2a27);--ink:light-dark(#1e1d1b,#efece6);--mute:light-dark(#66625a,#a7a298);--line:light-dark(#cdc8be,#403e3a);--red:#d6312b;--hov:light-dark(#efece6,#38362f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.bar{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgb(0 0 0/.08)}
+.row{display:flex;align-items:center;gap:6px;padding:8px max(2vw,10px);overflow-x:auto;scrollbar-width:thin}
+.grp{display:flex;align-items:center;gap:2px;flex:none;padding-inline:6px;border-inline-start:1px solid var(--line)}
+.grp:first-child{border:0;padding-inline-start:0}
+.b{flex:none;display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 10px;border:0;border-radius:10px;background:none;cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap}
+.b:hover{background:var(--hov)}.b:focus-visible,.sw:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.b[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.b:disabled{opacity:.35;cursor:default;background:none}
+.b svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.open{background:var(--hov);gap:6px;display:inline-flex;align-items:center}
+.save{background:var(--red);color:#fff;font-weight:600;padding:0 16px}.save:hover{background:#b9261f}
+.sw{flex:none;width:30px;height:30px;margin:7px 3px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.size{display:flex;align-items:center;gap:8px;padding-inline:8px;font-size:13px;color:var(--mute)}
+.size input{width:96px;accent-color:var(--red)}
+.zoom{font-size:13px;min-width:46px;text-align:center;color:var(--mute);font-variant-numeric:tabular-nums}
+.meta{display:flex;justify-content:space-between;gap:12px;padding:4px max(2vw,10px) 8px;font-size:13px;color:var(--mute)}
+.meta b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta span{white-space:nowrap}
+</style>
+<header class="bar">
+  <div class="row" id="rail">
+    <div class="grp">
+      <label class="b open" title="Open a PDF (or drop one anywhere)"><svg viewBox="0 0 24 24"><path d="M4 7h6l2 2h8v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>Open<input id="file" type="file" accept="application/pdf,.pdf" hidden></label>
+    </div>
+    <div class="grp" id="tools" role="group" aria-label="Tools">
+      <button class="b" data-t="hand" title="Scroll (V)"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4.5a1.5 1.5 0 0 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V13m0-4.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.6-2.2L4.6 14.6a1.6 1.6 0 0 1 2.4-2.1L8 13.5"/></svg></button>
+      <button class="b" data-t="pen" title="Pen (P)"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg></button>
+      <button class="b" data-t="hl" title="Highlighter (H)"><svg viewBox="0 0 24 24"><path d="M9 15l-3 3h5l2-2"/><path d="M9 15l8.5-8.5a2 2 0 0 1 3 3L12 18"/><path d="M3 21h18"/></svg></button>
+      <button class="b" data-t="text" title="Text (T)"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
+      <button class="b" data-t="line" title="Line (L)"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg></button>
+      <button class="b" data-t="arrow" title="Arrow (A)"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M10 5h9v9"/></svg></button>
+      <button class="b" data-t="rect" title="Box (R)"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg></button>
+      <button class="b" data-t="erase" title="Eraser (E) — removes whole marks"><svg viewBox="0 0 24 24"><path d="M8 20h12M5.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 19H8z"/><path d="M10 11l5 5"/></svg></button>
+    </div>
+    <div class="grp" id="swatches" role="group" aria-label="Colour"></div>
+    <div class="grp size"><label for="size">Size</label><input id="size" type="range" min="1" max="12" value="3"></div>
+    <div class="grp">
+      <button class="b" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+      <button class="b" id="redo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+      <button class="b" id="clear" title="Clear marks on the current page">Clear page</button>
+    </div>
+    <div class="grp">
+      <button class="b" id="zout" title="Zoom out (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+      <span class="zoom" id="zval">100%</span>
+      <button class="b" id="zin" title="Zoom in (+)"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+      <button class="b" id="fit" title="Fit width">Fit</button>
+    </div>
+    <div class="grp"><button class="b save" id="save" title="Save the marked-up PDF">Save PDF</button></div>
+  </div>
+  <div class="meta"><b id="fname">Loading…</b><span id="pageno"></span></div>
+</header>
+
+<style>
+main{padding:24px 12px 80px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.pg{position:relative;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.15),0 8px 28px rgb(0 0 0/.18);flex:none}
+.pg canvas{position:absolute;inset:0;width:100%;height:100%}
+.ink{touch-action:none;cursor:crosshair}
+body[data-tool=hand] .ink{touch-action:auto;cursor:grab}
+body[data-tool=text] .ink{cursor:text}
+body[data-tool=erase] .ink{cursor:cell}
+.pnum{position:absolute;bottom:-22px;right:0;font-size:12px;color:var(--mute)}
+.tbox{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed var(--red);background:rgb(255 255 255/.85);font-family:Helvetica,Arial,sans-serif;line-height:1.2;resize:none;outline:none;overflow:hidden;white-space:pre;min-width:40px}
+.note{font-size:13px;color:var(--mute);text-align:center;max-width:60ch}
+.drop{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgb(214 49 43/.12);border:4px dashed var(--red);font-size:22px;font-weight:600;color:var(--red)}
+body.dragging .drop{display:grid}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;z-index:60;background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;font-size:14px;transition:.2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<main id="pages"><p class="note">Loading the PDF reader…</p></main>
+<style>
+footer{padding:28px max(5vw,16px) 40px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer a{color:inherit}
+</style>
+<footer>
+  <span><b style="color:var(--ink)">Private by design.</b> Your PDFs are opened and edited in your browser and are never uploaded anywhere.</span>
+  <span>Built with <a href="https://mozilla.github.io/pdf.js/">PDF.js</a> and <a href="https://pdf-lib.js.org/">pdf-lib</a>.</span>
+</footer>
+<div class="drop">Drop a PDF to open it</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="vendor/pdfjs/pdf.min.js"></script>
+<script src="vendor/pdf-lib/pdf-lib.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), dpr=()=>Math.min(window.devicePixelRatio||1,2);
+const INK=['#d6312b','#1f5fd1','#1e1d1b','#1d8a4a','#e07b12'], HL=['#ffd400','#7ee36b','#5fd3ff','#ff8ad1'];
+const S={doc:null,bytes:null,name:'document.pdf',scale:1,tool:'pen',ink:INK[0],hl:HL[0],size:3,pages:[],undo:[],redo:[],cur:null,cp:0};
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.js';
+
+const toastEl=$('#toast');let tt;
+function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2600)}
+
+/* ---------- toolbar ---------- */
+function setTool(t){S.tool=t;document.body.dataset.tool=t;for(const b of document.querySelectorAll('#tools .b'))b.setAttribute('aria-pressed',b.dataset.t===t);drawSwatches()}
+function drawSwatches(){
+  const hl=S.tool==='hl',list=hl?HL:INK,cur=hl?S.hl:S.ink,el=$('#swatches');
+  el.innerHTML=list.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="Colour ${c}" aria-pressed="${c===cur}"></button>`).join('');
+}
+$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)});
+$('#swatches').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(S.tool==='hl')S.hl=b.dataset.c;else{S.ink=b.dataset.c;if(['hand','erase'].includes(S.tool))setTool('pen')}drawSwatches()});
+$('#size').addEventListener('input',e=>S.size=+e.target.value);
+function syncBtns(){$('#undo').disabled=!S.undo.length;$('#redo').disabled=!S.redo.length;$('#zval').textContent=Math.round(S.scale*100)+'%'}
+
+/* ---------- drawing ---------- */
+function drawItem(x,it){
+  x.save();x.strokeStyle=x.fillStyle=it.c;x.lineWidth=it.s;x.lineCap=x.lineJoin='round';
+  if(it.t==='hl'){x.globalAlpha=.4;x.lineWidth=it.s*4;x.globalCompositeOperation='multiply'}
+  if(it.pts){
+    const p=it.pts;x.beginPath();x.moveTo(p[0][0],p[0][1]);
+    if(p.length<3){for(const q of p)x.lineTo(q[0],q[1]);if(p.length===1)x.lineTo(p[0][0]+.01,p[0][1])}
+    else{for(let i=1;i<p.length-1;i++)x.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);const l=p[p.length-1];x.lineTo(l[0],l[1])}
+    x.stroke();
+  }else if(it.t==='line'||it.t==='arrow'){
+    const[a,b]=[it.a,it.b];x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);
+    if(it.t==='arrow'){const an=Math.atan2(b[1]-a[1],b[0]-a[0]),h=Math.max(9,it.s*4);for(const d of[-.45,.45]){x.moveTo(b[0],b[1]);x.lineTo(b[0]-h*Math.cos(an+d),b[1]-h*Math.sin(an+d))}}
+    x.stroke();
+  }else if(it.t==='rect'){x.strokeRect(Math.min(it.a[0],it.b[0]),Math.min(it.a[1],it.b[1]),Math.abs(it.b[0]-it.a[0]),Math.abs(it.b[1]-it.a[1]))}
+  else if(it.t==='text'){x.font=`${it.f}px Helvetica, Arial, sans-serif`;x.textBaseline='top';it.text.split('\n').forEach((l,i)=>x.fillText(l,it.x,it.y+i*it.f*1.2))}
+  x.restore();
+}
+function paint(p){
+  const c=p.inkC,x=c.getContext('2d'),k=S.scale*dpr();
+  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(k,0,0,k,0,0);
+  for(const it of p.items)drawItem(x,it);
+  if(S.cur&&S.cur.p===p)drawItem(x,S.cur.it);
+}
+function dseg(q,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((q[0]-a[0])*dx+(q[1]-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy)}
+function hit(it,q,r){
+  const pad=r+(it.t==='hl'?it.s*2:it.s/2);
+  if(it.pts){const p=it.pts;if(p.length===1)return Math.hypot(q[0]-p[0][0],q[1]-p[0][1])<pad;for(let i=1;i<p.length;i++)if(dseg(q,p[i-1],p[i])<pad)return true;return false}
+  if(it.t==='line'||it.t==='arrow')return dseg(q,it.a,it.b)<pad;
+  if(it.t==='rect'){const a=it.a,b=it.b,c=[a[0],b[1]],d=[b[0],a[1]];return[[a,c],[c,b],[b,d],[d,a]].some(([u,v])=>dseg(q,u,v)<pad)}
+  if(it.t==='text')return q[0]>it.x-r&&q[0]<it.x+it.w+r&&q[1]>it.y-r&&q[1]<it.y+it.h+r;
+}
+function measure(it){const x=document.createElement('canvas').getContext('2d');x.font=`${it.f}px Helvetica, Arial, sans-serif`;const ls=it.text.split('\n');it.w=Math.max(...ls.map(l=>x.measureText(l).width));it.h=ls.length*it.f*1.2;return it}
+
+/* ---------- history ---------- */
+function act(op){S.undo.push(op);S.redo=[];syncBtns()}
+function apply(op,rev){
+  const p=S.pages[op.p];
+  if(op.op==='add'){if(rev)p.items.splice(p.items.indexOf(op.it),1);else p.items.push(op.it)}
+  else if(op.op==='del'){if(rev)p.items.splice(op.i,0,op.it);else p.items.splice(p.items.indexOf(op.it),1)}
+  else if(op.op==='clear'){p.items=rev?op.items.slice():[]}
+  paint(p);
+}
+function undo(){const o=S.undo.pop();if(o){apply(o,true);S.redo.push(o);syncBtns()}}
+function redo(){const o=S.redo.pop();if(o){apply(o,false);S.undo.push(o);syncBtns()}}
+$('#undo').onclick=undo;$('#redo').onclick=redo;
+$('#clear').onclick=()=>{const i=S.cp,p=S.pages[i];if(!p||!p.items.length)return toast('Nothing to clear on this page');act({op:'clear',p:i,items:p.items.slice()});p.items=[];paint(p);toast(`Cleared page ${i+1} — Undo brings it back`)};
+
+/* ---------- pointer input ---------- */
+function ptOf(p,e){const r=p.inkC.getBoundingClientRect();return[(e.clientX-r.left)/S.scale,(e.clientY-r.top)/S.scale]}
+function eraseAt(p,q){const r=Math.max(6/S.scale,S.size*1.5);for(let i=p.items.length-1;i>=0;i--){const it=p.items[i];if(hit(it,q,r)){p.items.splice(i,1);act({op:'del',p:p.i,it,i});paint(p)}}}
+function bindInk(p){
+  const c=p.inkC;
+  c.addEventListener('pointerdown',e=>{
+    const t=S.tool;if(t==='hand'||e.button>0)return;
+    if(t==='text'){e.preventDefault();return textAt(p,ptOf(p,e))}
+    c.setPointerCapture(e.pointerId);const q=ptOf(p,e);
+    if(t==='erase'){S.cur={p,erase:true};eraseAt(p,q);return}
+    const it=t==='pen'||t==='hl'?{t,c:t==='hl'?S.hl:S.ink,s:S.size,pts:[q]}:{t,c:S.ink,s:S.size,a:q,b:q};
+    S.cur={p,it};paint(p);
+  });
+  c.addEventListener('pointermove',e=>{
+    const cur=S.cur;if(!cur||cur.p!==p)return;
+    const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+    if(cur.erase){for(const ev of evs)eraseAt(p,ptOf(p,ev));return}
+    if(cur.it.pts){for(const ev of evs){const q=ptOf(p,ev),l=cur.it.pts[cur.it.pts.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>.6/S.scale)cur.it.pts.push(q)}}
+    else{let q=ptOf(p,e);if(e.shiftKey&&cur.it.t!=='rect'){const a=cur.it.a,an=Math.round(Math.atan2(q[1]-a[1],q[0]-a[0])/(Math.PI/4))*Math.PI/4,d=Math.hypot(q[0]-a[0],q[1]-a[1]);q=[a[0]+d*Math.cos(an),a[1]+d*Math.sin(an)]}cur.it.b=q}
+    paint(p);
+  });
+  const end=()=>{const cur=S.cur;if(!cur||cur.p!==p)return;S.cur=null;
+    if(cur.it){const it=cur.it;const tiny=it.a&&Math.hypot(it.b[0]-it.a[0],it.b[1]-it.a[1])<2;if(!tiny){p.items.push(it);act({op:'add',p:p.i,it})}paint(p)}};
+  c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+}
+function textAt(p,q){
+  const f=8+S.size*2,ta=document.createElement('textarea'),col=S.ink;
+  ta.className='tbox';ta.rows=1;ta.placeholder='Type…';
+  Object.assign(ta.style,{left:q[0]*S.scale+'px',top:q[1]*S.scale+'px',fontSize:f*S.scale+'px',color:col,width:'160px'});
+  p.wrap.appendChild(ta);setTimeout(()=>ta.focus(),0);
+  const grow=()=>{ta.style.width='0';ta.style.height='0';ta.style.width=Math.max(160,ta.scrollWidth+8)+'px';ta.style.height=ta.scrollHeight+'px'};
+  ta.addEventListener('input',grow);grow();
+  let done=false;const commit=keep=>{if(done)return;done=true;const v=ta.value.replace(/\s+$/,'');ta.remove();
+    if(keep&&v){const it=measure({t:'text',c:col,s:S.size,f,x:q[0],y:q[1],text:v});p.items.push(it);act({op:'add',p:p.i,it});paint(p)}};
+  ta.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')commit(false);else if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();commit(true)}});
+  ta.addEventListener('blur',()=>commit(true));
+}
+
+/* ---------- PDF loading & rendering ---------- */
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)renderPdf(S.pages[+e.target.dataset.i])},{rootMargin:'800px 0px'});
+async function renderPdf(p){
+  if(!p||p.rs===S.scale)return;p.rs=S.scale;
+  if(p.task){p.task.cancel();p.task=null}
+  const page=await S.doc.getPage(p.i+1),vp=page.getViewport({scale:S.scale*dpr()}),c=p.pdfC;
+  const off=document.createElement('canvas');off.width=Math.ceil(vp.width);off.height=Math.ceil(vp.height);
+  p.task=page.render({canvasContext:off.getContext('2d'),viewport:vp});
+  try{await p.task.promise}catch(e){return}
+  p.task=null;c.width=off.width;c.height=off.height;c.getContext('2d').drawImage(off,0,0);
+}
+function layout(){
+  const k=S.scale,d=dpr();
+  for(const p of S.pages){
+    p.wrap.style.width=p.w*k+'px';p.wrap.style.height=p.h*k+'px';
+    p.inkC.width=Math.ceil(p.w*k*d);p.inkC.height=Math.ceil(p.h*k*d);paint(p);p.rs=0;
+  }
+  for(const p of S.pages){const r=p.wrap.getBoundingClientRect();if(r.bottom>-800&&r.top<innerHeight+800)renderPdf(p)}
+  syncBtns();
+}
+function fitScale(){const mw=Math.max(...S.pages.map(p=>p.w));return Math.max(.3,Math.min(2,(document.documentElement.clientWidth-24)/mw))}
+function zoom(z){if(!S.pages.length)return;const f=(scrollY+60)/document.documentElement.scrollHeight;S.scale=Math.max(.3,Math.min(4,z));layout();scrollTo(0,f*document.documentElement.scrollHeight-60)}
+$('#zin').onclick=()=>zoom(S.scale*1.2);$('#zout').onclick=()=>zoom(S.scale/1.2);$('#fit').onclick=()=>zoom(fitScale());
+
+async function load(bytes,name,label,sample){
+  const main=$('#pages');
+  try{
+    const doc=await pdfjsLib.getDocument({data:bytes.slice(),isEvalSupported:false,standardFontDataUrl:'vendor/pdfjs/standard_fonts/'}).promise;
+    S.doc&&S.doc.destroy();S.doc=doc;S.bytes=bytes;S.name=name;S.undo=[];S.redo=[];S.pages=[];io.disconnect();
+    main.innerHTML='';
+    for(let i=0;i<doc.numPages;i++){
+      const pg=await doc.getPage(i+1),vp=pg.getViewport({scale:1});
+      const wrap=document.createElement('div');wrap.className='pg';wrap.dataset.i=i;
+      wrap.innerHTML=`<canvas></canvas><canvas class="ink"></canvas><span class="pnum">${i+1}</span>`;
+      main.appendChild(wrap);
+      const p={i,w:vp.width,h:vp.height,rot:pg.rotate||0,wrap,pdfC:wrap.children[0],inkC:wrap.children[1],items:[],rs:0};
+      S.pages.push(p);bindInk(p);io.observe(wrap);
+    }
+    if(sample)sample(S.pages);
+    const note=document.createElement('p');note.className='note';
+    note.textContent=sample?'This is a sample worksheet with sample marks. Open your own PDF, or drop one anywhere on the page.':'Marks stay in this tab until you save. Saving keeps the original pages and adds your marks on top.';
+    main.appendChild(note);
+    $('#fname').textContent=label||name;S.scale=fitScale();layout();scrollTo(0,0);onScroll();
+  }catch(e){console.error(e);toast(e&&e.name==='PasswordException'?'That PDF is password-protected and can’t be opened here.':'Couldn’t open that file. Is it a PDF?')}
+}
+async function openFile(f){if(!f)return;if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name))return toast('Please choose a PDF file');toast('Opening '+f.name+'…');await load(new Uint8Array(await f.arrayBuffer()),f.name)}
+$('#file').addEventListener('change',e=>{openFile(e.target.files[0]);e.target.value=''});
+let dc=0;
+addEventListener('dragenter',e=>{if([...e.dataTransfer.types].includes('Files')){dc++;document.body.classList.add('dragging')}});
+addEventListener('dragleave',()=>{if(--dc<=0){dc=0;document.body.classList.remove('dragging')}});
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',e=>{e.preventDefault();dc=0;document.body.classList.remove('dragging');openFile(e.dataTransfer.files[0])});
+
+function onScroll(){
+  if(!S.pages.length)return;const mid=innerHeight*.45;let best=0,bd=1e9;
+  S.pages.forEach((p,i)=>{const r=p.wrap.getBoundingClientRect(),d=r.top<=mid&&r.bottom>=mid?0:Math.min(Math.abs(r.top-mid),Math.abs(r.bottom-mid));if(d<bd){bd=d;best=i}});
+  S.cp=best;$('#pageno').textContent=`Page ${best+1} of ${S.pages.length}`;
+}
+addEventListener('scroll',onScroll,{passive:true});
+
+/* ---------- saving ---------- */
+$('#save').onclick=async()=>{
+  if(!S.bytes)return;
+  const btn=$('#save');btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const pdf=await PDFLib.PDFDocument.load(S.bytes,{ignoreEncryption:true}),pages=pdf.getPages();
+    for(const p of S.pages){
+      if(!p.items.length)continue;
+      const pg=pages[p.i],box=pg.getCropBox(),W=box.width,H=box.height,K=3,rot=((p.rot%360)+360)%360;
+      const c=document.createElement('canvas');c.width=Math.ceil(W*K);c.height=Math.ceil(H*K);const x=c.getContext('2d');
+      const m={0:[1,0,0,1,0,0],90:[0,-1,1,0,0,H],180:[-1,0,0,-1,W,H],270:[0,1,-1,0,W,0]}[rot]||[1,0,0,1,0,0];
+      x.setTransform(...m.map(v=>v*K));
+      for(const it of p.items)drawItem(x,it);
+      const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+      const img=await pdf.embedPng(await blob.arrayBuffer());
+      pg.drawImage(img,{x:box.x,y:box.y,width:W,height:H});
+    }
+    const out=await pdf.save();
+    const url=URL.createObjectURL(new Blob([out],{type:'application/pdf'})),a=document.createElement('a');
+    a.href=url;a.download=S.name.replace(/\.pdf$/i,'')+' - marked up.pdf';document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    toast('Saved to your downloads');
+  }catch(e){console.error(e);toast('Couldn’t save this PDF')}finally{btn.disabled=false;btn.textContent='Save PDF'}
+};
+
+/* ---------- keyboard ---------- */
+addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea'))return;
+  const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+  if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
+  if(mod&&k==='y'){e.preventDefault();redo();return}
+  if(mod&&k==='s'){e.preventDefault();$('#save').click();return}
+  if(mod)return;
+  const map={v:'hand',p:'pen',h:'hl',t:'text',l:'line',a:'arrow',r:'rect',e:'erase'};
+  if(map[k])setTool(map[k]);else if(k==='+'||k==='=')zoom(S.scale*1.2);else if(k==='-')zoom(S.scale/1.2);
+});
+
+/* ---------- sample worksheet ---------- */
+async function samplePdf(){
+  const{PDFDocument,StandardFonts,rgb}=PDFLib,d=await PDFDocument.create(),pg=d.addPage([595,842]);
+  const f=await d.embedFont(StandardFonts.Helvetica),fb=await d.embedFont(StandardFonts.HelveticaBold),g=rgb(.35,.35,.35),k=rgb(.1,.1,.1);
+  pg.drawText('Projectile Motion — Tutorial 4',{x:56,y:780,size:20,font:fb,color:k});
+  pg.drawText('Week 9 problem set  ·  take g = 9.81 m/s²',{x:56,y:760,size:11,font:f,color:g});
+  pg.drawText('1.  A ball is launched at 18 m/s at 35° above the horizontal from level ground.',{x:56,y:720,size:11,font:f,color:k});
+  pg.drawText('     (a) Find the time of flight.   (b) Find the maximum height.   (c) Find the range.',{x:56,y:703,size:11,font:f,color:k});
+  pg.drawLine({start:{x:80,y:520},end:{x:520,y:520},thickness:1,color:g});
+  pg.drawLine({start:{x:80,y:520},end:{x:80,y:680},thickness:1,color:g});
+  pg.drawSvgPath('M 0 0 Q 200 -260 400 0',{x:90,y:520,borderColor:rgb(.2,.2,.2),borderWidth:1.5});
+  pg.drawText('x',{x:525,y:516,size:11,font:f,color:g});pg.drawText('y',{x:76,y:686,size:11,font:f,color:g});
+  pg.drawRectangle({x:56,y:150,width:483,height:300,borderColor:rgb(.7,.7,.7),borderWidth:1});
+  pg.drawText('Working',{x:64,y:434,size:10,font:fb,color:g});
+  pg.drawText('2.  Repeat question 1 for a ball launched from the top of a 12 m cliff.',{x:56,y:118,size:11,font:f,color:k});
+  return d.save();
+}
+function sampleMarks(pages){
+  const p=pages[0],B='#1f5fd1',R='#d6312b';
+  p.items.push({t:'hl',c:'#ffd400',s:4,pts:[[181,118],[243,118]]});
+  [['t = 2v sinθ / g = 2(18)(0.574) / 9.81 ≈ 2.10 s',430],['H = (v sinθ)² / 2g = 10.32² / 19.62 ≈ 5.43 m',462],['R = v² sin 2θ / g = 324(0.940) / 9.81 ≈ 31.0 m',494]]
+    .forEach(([text,y])=>p.items.push(measure({t:'text',c:B,s:3,f:13,x:74,y,text})));
+  p.items.push({t:'arrow',c:R,s:2,a:[408,176],b:[300,189]});
+  p.items.push(measure({t:'text',c:R,s:3,f:13,x:412,y:166,text:'H ≈ 5.4 m'}));
+  p.items.push({t:'line',c:R,s:1.5,a:[90,330],b:[490,330]});
+  p.items.push(measure({t:'text',c:R,s:3,f:12,x:250,y:336,text:'R ≈ 31 m'}));
+  p.items.push({t:'pen',c:R,s:2.5,pts:[[462,497],[468,503],[474,509],[482,498],[492,484],[502,470]]});
+}
+
+setTool('pen');syncBtns();
+if(!window.pdfjsLib||!window.PDFLib){$('#pages').innerHTML='<p class="note">The PDF reader couldn’t load. Check your connection and reload the page.</p>';$('#fname').textContent='Not loaded'}
+else samplePdf().then(b=>load(new Uint8Array(b),'Tutorial 4.pdf','Sample worksheet',sampleMarks));
+}
+</script>
+</body>
+</html>
