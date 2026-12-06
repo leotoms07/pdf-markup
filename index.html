@@ -7,101 +7,155 @@
 <meta name="description" content="Draw, highlight and write on PDFs in your browser. Free, and your files never leave your device.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a calm, practical markup desk — the tool does the talking.
-   IDEA: a red pen on a stack of printed pages lying on a drafting desk.
-   PICTURE: the PDF pages themselves, large, already marked up.
-   COLOUR and TYPE: warm stone desk, white paper, markup red accent; Instrument Sans.
-   LAYOUT: one sticky tool rail on top, pages centred below; rail scrolls sideways on phones. */
-:root{color-scheme:light dark;--desk:light-dark(#d9d5cd,#1d1c1a);--panel:light-dark(#fbfaf7,#2b2a27);--ink:light-dark(#1e1d1b,#efece6);--mute:light-dark(#66625a,#a7a298);--line:light-dark(#cdc8be,#403e3a);--red:#d6312b;--hov:light-dark(#efece6,#38362f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: pragmatic and quiet, like a good SaaS studio site — the tools do the talking.
+   IDEA: a pen tray on a desk: illustrated pens stand in a white tray, the chosen one lifted.
+   PICTURE: the PDF page itself, large and already marked up, under the tray.
+   COLOUR and TYPE: warm off-white #f6f5f1, white cards, near-black ink and buttons; Inter Tight + Inter.
+   LAYOUT: slim header, sticky centred tool tray, centred hero, pages, tiles grid, footer. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f5f1,#141413);--card:light-dark(#ffffff,#1f1f1d);--ink:light-dark(#18181a,#f1f0ec);--mute:light-dark(#6c6b67,#a3a19b);--line:light-dark(#e7e5df,#33322f);--soft:light-dark(#f1efea,#2a2927);--btn:light-dark(#18181a,#f1f0ec);--btnink:light-dark(#ffffff,#141413);--accent:#e0262b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit}
+h1,h2,.brand{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:14px;font-weight:500;cursor:pointer;text-decoration:none;color:var(--ink);white-space:nowrap}
+.btn:hover{background:var(--soft)}.btn.dark{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.btn.dark:hover{opacity:.88}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.bar{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 2px 10px rgb(0 0 0/.08)}
-.row{display:flex;align-items:center;gap:6px;padding:8px max(2vw,10px);overflow-x:auto;scrollbar-width:thin}
-.grp{display:flex;align-items:center;gap:2px;flex:none;padding-inline:6px;border-inline-start:1px solid var(--line)}
-.grp:first-child{border:0;padding-inline-start:0}
-.b{flex:none;display:inline-grid;place-items:center;min-width:44px;height:44px;padding:0 10px;border:0;border-radius:10px;background:none;cursor:pointer;font-size:14px;font-weight:500;white-space:nowrap}
-.b:hover{background:var(--hov)}.b:focus-visible,.sw:focus-visible,input:focus-visible{outline:2px solid var(--red);outline-offset:2px}
-.b[aria-pressed=true]{background:var(--ink);color:var(--panel)}
-.b:disabled{opacity:.35;cursor:default;background:none}
-.b svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.open{background:var(--hov);gap:6px;display:inline-flex;align-items:center}
-.save{background:var(--red);color:#fff;font-weight:600;padding:0 16px}.save:hover{background:#b9261f}
-.sw{flex:none;width:30px;height:30px;margin:7px 3px;border-radius:50%;border:2px solid var(--panel);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
-.sw[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
-.size{display:flex;align-items:center;gap:8px;padding-inline:8px;font-size:13px;color:var(--mute)}
-.size input{width:96px;accent-color:var(--red)}
-.zoom{font-size:13px;min-width:46px;text-align:center;color:var(--mute);font-variant-numeric:tabular-nums}
-.meta{display:flex;justify-content:space-between;gap:12px;padding:4px max(2vw,10px) 8px;font-size:13px;color:var(--mute)}
-.meta b{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.meta span{white-space:nowrap}
+.top{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.hrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;max-width:1240px;margin:0 auto;padding:10px max(3vw,14px)}
+.brand{font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}.brand sup{font-size:10px;color:var(--accent)}
+.doc{text-align:center;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.doc b{color:var(--ink);font-weight:600}
+.act{display:flex;gap:8px;justify-content:flex-end}
+.trow{display:flex;justify-content:center;padding:0 max(2vw,8px) 10px}
+.tray{display:flex;align-items:flex-end;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 6px 0;box-shadow:0 1px 2px rgb(0 0 0/.04),0 6px 20px rgb(0 0 0/.06);overflow-x:auto;overflow-y:hidden;max-width:100%;scrollbar-width:thin}
+.sep{flex:none;width:1px;height:32px;background:var(--line);margin:0 6px 10px}
+.tool{position:relative;flex:none;display:flex;align-items:flex-end}
+.tb{display:grid;place-items:center;width:44px;height:52px;border:0;border-radius:10px 10px 0 0;background:none;cursor:pointer;padding:0;overflow:hidden;color:var(--ink)}
+.tb:hover{background:var(--soft)}
+.tb>svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
+.tool.on .tb{background:var(--soft)}
+.tool.on:not(.pen) .tb{box-shadow:inset 0 -2px 0 var(--ink)}
+.tb:disabled{opacity:.3;cursor:default;background:none}
+.pen .tb{align-items:end;width:42px;height:58px}
+.pen .tb svg{width:32px;height:54px;transform:translateY(12px);transition:transform .18s ease;filter:drop-shadow(0 1px 1px rgb(0 0 0/.15))}
+.pen .tb:hover svg{transform:translateY(7px)}.pen.on .tb svg{transform:translateY(0)}
+.chev{position:absolute;right:-3px;bottom:6px;z-index:2;width:18px;height:22px;border:1px solid var(--line);border-radius:6px;background:var(--card);display:grid;place-items:center;cursor:pointer;padding:0;opacity:0;transition:opacity .12s}
+.chev svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:2}
+.tool:hover .chev,.tool.on .chev,.chev[aria-expanded=true],.chev:focus-visible{opacity:1}
+@media (hover:none){.chev{opacity:.85}}
+.add .tb{width:40px}
+@media (max-width:640px){.hrow{grid-template-columns:auto 1fr auto}.doc{text-align:start}.act .btn{padding:0 12px}.trow{justify-content:flex-start}}
 </style>
-<header class="bar">
-  <div class="row" id="rail">
-    <div class="grp">
-      <label class="b open" title="Open a PDF (or drop one anywhere)"><svg viewBox="0 0 24 24"><path d="M4 7h6l2 2h8v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>Open<input id="file" type="file" accept="application/pdf,.pdf" hidden></label>
+<header class="top">
+  <div class="hrow">
+    <a class="brand" href="#">pdfmarkup<sup>●</sup></a>
+    <div class="doc" id="doc"><b id="fname">Loading…</b></div>
+    <div class="act">
+      <label class="btn" title="Open a PDF (or drop one anywhere)">Open<input id="file" type="file" accept="application/pdf,.pdf" hidden></label>
+      <button class="btn dark" id="save" title="Save the marked-up PDF (Ctrl+S)">Save PDF</button>
     </div>
-    <div class="grp" id="tools" role="group" aria-label="Tools">
-      <button class="b" data-t="hand" title="Scroll (V)"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4.5a1.5 1.5 0 0 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V13m0-4.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.6-2.2L4.6 14.6a1.6 1.6 0 0 1 2.4-2.1L8 13.5"/></svg></button>
-      <button class="b" data-t="pen" title="Pen (P)"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg></button>
-      <button class="b" data-t="hl" title="Highlighter (H)"><svg viewBox="0 0 24 24"><path d="M9 15l-3 3h5l2-2"/><path d="M9 15l8.5-8.5a2 2 0 0 1 3 3L12 18"/><path d="M3 21h18"/></svg></button>
-      <button class="b" data-t="text" title="Text (T)"><svg viewBox="0 0 24 24"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></button>
-      <button class="b" data-t="line" title="Line (L)"><svg viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg></button>
-      <button class="b" data-t="arrow" title="Arrow (A)"><svg viewBox="0 0 24 24"><path d="M5 19L19 5M10 5h9v9"/></svg></button>
-      <button class="b" data-t="rect" title="Box (R)"><svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="1"/></svg></button>
-      <button class="b" data-t="erase" title="Eraser (E) — removes whole marks"><svg viewBox="0 0 24 24"><path d="M8 20h12M5.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 19H8z"/><path d="M10 11l5 5"/></svg></button>
-    </div>
-    <div class="grp" id="swatches" role="group" aria-label="Colour"></div>
-    <div class="grp size"><label for="size">Size</label><input id="size" type="range" min="1" max="12" value="3"></div>
-    <div class="grp">
-      <button class="b" id="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
-      <button class="b" id="redo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
-      <button class="b" id="clear" title="Clear marks on the current page">Clear page</button>
-    </div>
-    <div class="grp">
-      <button class="b" id="zout" title="Zoom out (−)"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
-      <span class="zoom" id="zval">100%</span>
-      <button class="b" id="zin" title="Zoom in (+)"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
-      <button class="b" id="fit" title="Fit width">Fit</button>
-    </div>
-    <div class="grp"><button class="b save" id="save" title="Save the marked-up PDF">Save PDF</button></div>
   </div>
-  <div class="meta"><b id="fname">Loading…</b><span id="pageno"></span></div>
+  <div class="trow"><div class="tray" id="tray" role="toolbar" aria-label="Drawing tools"></div></div>
 </header>
 
 <style>
-main{padding:24px 12px 80px;display:flex;flex-direction:column;align-items:center;gap:20px}
-.pg{position:relative;background:#fff;box-shadow:0 1px 2px rgb(0 0 0/.15),0 8px 28px rgb(0 0 0/.18);flex:none}
-.pg canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero{text-align:center;padding:clamp(40px,7vw,88px) 20px clamp(28px,4vw,48px);max-width:860px;margin:0 auto}
+.hero h1{font-size:clamp(34px,5.6vw,56px);line-height:1.05;font-weight:600;margin:0 0 18px;text-wrap:balance}
+.hero p{font-size:17px;color:var(--mute);max-width:58ch;margin:0 auto 26px}
+.hero .ctas{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.hero small{display:block;margin-top:22px;font-size:13px;color:var(--mute)}
+body.own .hero{display:none}
+</style>
+<section class="hero" id="hero">
+  <h1>Draw on any PDF,<br>right in your browser</h1>
+  <p>Pens, pencils, highlighters, text and arrows for worksheets, lecture slides and forms. Open a file, mark it up, save it. Your PDFs never leave your device.</p>
+  <div class="ctas"><label class="btn dark">Open a PDF<input id="file2" type="file" accept="application/pdf,.pdf" hidden></label><a class="btn" href="#pages">Try the sample →</a></div>
+  <small>Free · No sign-up · Works on phone, tablet and computer</small>
+</section>
+
+<style>
+main{padding:12px 12px 72px;display:flex;flex-direction:column;align-items:center;gap:22px;scroll-margin-top:130px}
+.pg{position:relative;background:#fff;border-radius:4px;box-shadow:0 0 0 1px rgb(0 0 0/.05),0 10px 30px rgb(0 0 0/.08);flex:none}
+.pg canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:4px}
 .ink{touch-action:none;cursor:crosshair}
 body[data-tool=hand] .ink{touch-action:auto;cursor:grab}
 body[data-tool=text] .ink{cursor:text}
-body[data-tool=erase] .ink{cursor:cell}
+body[data-tool=eraser] .ink{cursor:cell}
 .pnum{position:absolute;bottom:-22px;right:0;font-size:12px;color:var(--mute)}
-.tbox{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed var(--red);background:rgb(255 255 255/.85);font-family:Helvetica,Arial,sans-serif;line-height:1.2;resize:none;outline:none;overflow:hidden;white-space:pre;min-width:40px}
-.note{font-size:13px;color:var(--mute);text-align:center;max-width:60ch}
-.drop{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgb(214 49 43/.12);border:4px dashed var(--red);font-size:22px;font-weight:600;color:var(--red)}
-body.dragging .drop{display:grid}
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;z-index:60;background:var(--ink);color:var(--panel);padding:10px 16px;border-radius:10px;font-size:14px;transition:.2s;pointer-events:none;max-width:90vw;text-align:center}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+.note{font-size:13px;color:var(--mute);text-align:center;max-width:60ch;margin:0}
+.tbox{position:absolute;z-index:5;margin:0;padding:0;border:1px dashed #888;background:rgb(255 255 255/.85);font-family:Helvetica,Arial,sans-serif;line-height:1.2;resize:none;outline:none;overflow:hidden;white-space:pre;min-width:40px}
+.float{position:fixed;bottom:16px;z-index:25;display:flex;align-items:center;gap:2px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;box-shadow:0 6px 20px rgb(0 0 0/.08);font-size:13px}
+.zoom{right:16px}.pager{left:16px;padding:0 12px;height:44px;color:var(--mute);white-space:nowrap}
+.zb{width:38px;height:38px;border:0;border-radius:9px;background:none;cursor:pointer;font-size:18px}.zb:hover{background:var(--soft)}
+.zb.t{width:auto;padding:0 10px;font-size:13px;font-weight:500}
+#zval{min-width:44px;text-align:center;font-variant-numeric:tabular-nums;color:var(--mute)}
+@media (max-width:520px){.pager{display:none}}
 </style>
 <main id="pages"><p class="note">Loading the PDF reader…</p></main>
+<div class="float pager" id="pageno"></div>
+<div class="float zoom"><button class="zb" id="zout" aria-label="Zoom out">−</button><span id="zval">100%</span><button class="zb" id="zin" aria-label="Zoom in">+</button><button class="zb t" id="fit">Fit</button></div>
+
 <style>
-footer{padding:28px max(5vw,16px) 40px;border-top:1px solid var(--line);font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.feat{max-width:1240px;margin:0 auto;padding:0 max(3vw,14px) 56px}
+.feat h2{font-size:28px;font-weight:600;text-align:center;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:6px}
+.tile{background:var(--card);border-radius:8px;padding:26px 20px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.tile svg{width:40px;height:40px}
+.tile b{font-weight:600;font-size:15px}.tile span{font-size:13px;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:24px max(3vw,14px) 84px;font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;max-width:1240px;margin:0 auto}
 footer a{color:inherit}
 </style>
+<section class="feat">
+  <h2>Everything you need to mark up a page</h2>
+  <div class="grid" id="tiles"></div>
+</section>
 <footer>
   <span><b style="color:var(--ink)">Private by design.</b> Your PDFs are opened and edited in your browser and are never uploaded anywhere.</span>
   <span>Built with <a href="https://mozilla.github.io/pdf.js/">PDF.js</a> and <a href="https://pdf-lib.js.org/">pdf-lib</a>.</span>
 </footer>
+
+<style>
+.menu{position:fixed;z-index:40;width:296px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px rgb(0 0 0/.18);overflow:auto;font-size:13px}
+.menu[hidden]{display:none}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:12px 14px 4px;font-weight:600;font-size:14px}
+.mh small{font-weight:400;color:var(--mute)}
+.prev{margin:4px 14px 6px;height:44px;border-radius:8px;background:#fff;border:1px solid var(--line)}
+.prev svg{width:100%;height:100%}
+.ms{padding:8px 14px}.ms+.ms{border-top:1px solid var(--line)}
+.ml{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:8px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;background:var(--soft);border-radius:9px;padding:3px}
+.seg button{height:34px;padding:0 2px;border:0;border-radius:7px;background:none;cursor:pointer;font-size:11.5px;font-weight:500;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px rgb(0 0 0/.12)}
+.thick{display:flex;align-items:center;justify-content:space-between;gap:2px}
+.thick button{width:34px;height:34px;border:0;border-radius:50%;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.thick button:hover{background:var(--soft)}
+.thick button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink) inset}
+.thick i{display:block;border-radius:50%;background:var(--ink)}
+.thick .pm{font-size:18px;color:var(--mute)}
+.val{text-align:center;font-size:12px;color:var(--mute);margin-top:4px;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.recent{display:flex;gap:6px;flex-wrap:wrap}
+.cl{aspect-ratio:1;width:100%;border:1px solid rgb(0 0 0/.12);border-radius:6px;cursor:pointer;padding:0}
+.recent .cl{width:34px}
+.cl[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.mi{display:flex;align-items:center;gap:10px;width:100%;height:40px;padding:0 14px;border:0;background:none;cursor:pointer;font-size:13px;text-align:start}
+.mi:hover{background:var(--soft)}
+.mi svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mi.danger{color:var(--accent)}
+.wheel{width:18px;height:18px;border-radius:50%;background:conic-gradient(#e81123,#ffc114,#67d300,#00a2e8,#5c2d91,#e3008c,#e81123)}
+.drop{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:rgb(24 24 26/.08);border:3px dashed var(--ink);font:600 22px "Inter Tight",sans-serif}
+body.dragging .drop{display:grid}
+.toast{position:fixed;left:50%;bottom:76px;transform:translate(-50%,16px);opacity:0;z-index:60;background:var(--btn);color:var(--btnink);padding:10px 16px;border-radius:10px;font-size:14px;transition:.2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="menu" id="menu" hidden role="dialog" aria-label="Tool settings"></div>
 <div class="drop">Drop a PDF to open it</div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -110,38 +164,164 @@ footer a{color:inherit}
 <script>
 {
 const $=s=>document.querySelector(s), dpr=()=>Math.min(window.devicePixelRatio||1,2);
-const INK=['#d6312b','#1f5fd1','#1e1d1b','#1d8a4a','#e07b12'], HL=['#ffd400','#7ee36b','#5fd3ff','#ff8ad1'];
-const S={doc:null,bytes:null,name:'document.pdf',scale:1,tool:'pen',ink:INK[0],hl:HL[0],size:3,pages:[],undo:[],redo:[],cur:null,cp:0};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.js';
 
+/* ---------- tools ---------- */
+const KINDS={pen:{name:'Pen',sizes:[.75,1.5,2.5,3.5,5]},pencil:{name:'Pencil',sizes:[.75,1.25,2,3,4]},marker:{name:'Marker',sizes:[2,3,4.5,6,8]},hl:{name:'Highlighter',short:'Highlight',sizes:[6,10,14,18,24]}};
+const SHAPES={line:'Line',arrow:'Arrow',rect:'Box',ellipse:'Oval'};
+const TEXTS=[10,12,14,18,24], ERASE=[{n:'Small',r:3},{n:'Medium',r:7},{n:'Large',r:14}];
+const PALETTE=['#ffc114','#f7630c','#ff0066','#e81123','#5c2d91','#b4009e','#e3008c','#004e8c','#00a2e8','#40d0ff','#00893e','#67d300','#000000','#3a3a3a','#8a8f94','#ffffff','#ffd400','#fff176','#a7f3d0','#fbcfe8'];
+const DEFAULT_PENS=[
+  {id:'p1',kind:'pen',color:'#1a1a1a',size:1.5},{id:'p2',kind:'pen',color:'#e81123',size:1.5},{id:'p3',kind:'pen',color:'#004e8c',size:1.5},
+  {id:'p4',kind:'pencil',color:'#3a3a3a',size:1.25},{id:'p5',kind:'marker',color:'#00893e',size:3},
+  {id:'p6',kind:'hl',color:'#ffd400',size:14},{id:'p7',kind:'hl',color:'#67d300',size:14}];
+const S={doc:null,bytes:null,name:'document.pdf',scale:1,pages:[],undo:[],redo:[],cur:null,cp:0,
+  pens:DEFAULT_PENS.map(p=>({...p})),text:{id:'text',color:'#1a1a1a',size:14},shape:{id:'shape',shape:'arrow',color:'#e81123',size:2},eraser:{id:'eraser',size:1},
+  active:'p1',recent:[],menu:null};
+try{const v=JSON.parse(localStorage.getItem('pdfmarkup.tools.v1')||'null');if(v&&Array.isArray(v.pens)&&v.pens.length){S.pens=v.pens.filter(p=>KINDS[p.kind]);Object.assign(S.text,v.text);Object.assign(S.shape,v.shape);Object.assign(S.eraser,v.eraser);S.recent=(v.recent||[]).slice(0,8);if(v.active)S.active=v.active}}catch(e){}
+function persist(){try{localStorage.setItem('pdfmarkup.tools.v1',JSON.stringify({pens:S.pens,text:S.text,shape:S.shape,eraser:S.eraser,recent:S.recent,active:S.active}))}catch(e){}}
+const tool=id=>S.pens.find(p=>p.id===id)||(id==='text'?S.text:id==='shape'?S.shape:id==='eraser'?S.eraser:null);
+const kindOf=id=>S.pens.some(p=>p.id===id)?'pen':id;
 const toastEl=$('#toast');let tt;
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2600)}
 
-/* ---------- toolbar ---------- */
-function setTool(t){S.tool=t;document.body.dataset.tool=t;for(const b of document.querySelectorAll('#tools .b'))b.setAttribute('aria-pressed',b.dataset.t===t);drawSwatches()}
-function drawSwatches(){
-  const hl=S.tool==='hl',list=hl?HL:INK,cur=hl?S.hl:S.ink,el=$('#swatches');
-  el.innerHTML=list.map(c=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="Colour ${c}" aria-pressed="${c===cur}"></button>`).join('');
+/* ---------- icons ---------- */
+function shade(hex,f){const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.round(f<0?v*(1+f):v+(255-v)*f));return`rgb(${c})`}
+function penIcon(k,c){
+  const dk=shade(c,-.25),body='#ecebe7',edge='#b9b6ae';
+  if(k==='hl')return`<svg viewBox="0 0 28 46"><path d="M9 6l10 3v8H9z" fill="${dk}"/><rect x="6" y="16" width="16" height="30" rx="3" fill="${c}" stroke="${dk}" stroke-width="1"/><rect x="6" y="16" width="16" height="6" fill="${dk}" opacity=".35"/><rect x="9" y="26" width="3" height="16" rx="1.5" fill="#fff" opacity=".45"/></svg>`;
+  if(k==='marker')return`<svg viewBox="0 0 28 46"><path d="M10 7l8-2 2 11H8z" fill="${c}"/><rect x="7" y="15" width="14" height="31" rx="3" fill="${body}" stroke="${edge}"/><rect x="7" y="15" width="14" height="9" rx="2" fill="${c}"/><rect x="9.5" y="28" width="2.5" height="14" rx="1.2" fill="#fff" opacity=".7"/></svg>`;
+  if(k==='pencil')return`<svg viewBox="0 0 28 46"><path d="M9 15L14 3l5 12z" fill="#e8c9a0"/><path d="M12.2 7.5L14 3l1.8 4.5z" fill="${c}"/><rect x="9" y="15" width="10" height="31" fill="#f2c94c" stroke="#c9a12f"/><rect x="12.3" y="15" width="3.4" height="31" fill="#e3b53a"/><rect x="9" y="38" width="10" height="3" fill="${c}"/></svg>`;
+  return`<svg viewBox="0 0 28 46"><path d="M9 16L14 4l5 12z" fill="#d6d3cc"/><path d="M12.4 8.5L14 3l1.6 5.5z" fill="${c}"/><rect x="9" y="16" width="10" height="30" rx="2" fill="${body}" stroke="${edge}"/><rect x="9" y="31" width="10" height="5" fill="${c}"/><rect x="11" y="18" width="2" height="11" rx="1" fill="#fff" opacity=".8"/></svg>`;
 }
-$('#tools').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)setTool(b.dataset.t)});
-$('#swatches').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(S.tool==='hl')S.hl=b.dataset.c;else{S.ink=b.dataset.c;if(['hand','erase'].includes(S.tool))setTool('pen')}drawSwatches()});
-$('#size').addEventListener('input',e=>S.size=+e.target.value);
-function syncBtns(){$('#undo').disabled=!S.undo.length;$('#redo').disabled=!S.redo.length;$('#zval').textContent=Math.round(S.scale*100)+'%'}
+const IC={
+  undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  redo:'<path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+  hand:'<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12m0-1V4.5a1.5 1.5 0 0 1 3 0V12m0-6.5a1.5 1.5 0 0 1 3 0V13m0-4.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-4.6-2.2L4.6 14.6a1.6 1.6 0 0 1 2.4-2.1L8 13.5"/>',
+  eraser:'<path d="M8 20h12M5.5 15.5l9-9a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 19H8z"/><path d="M10 11l5 5"/>',
+  text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>',
+  line:'<path d="M5 19L19 5"/>',arrow:'<path d="M5 19L19 5M10 5h9v9"/>',rect:'<rect x="4" y="6" width="16" height="12" rx="1"/>',ellipse:'<ellipse cx="12" cy="12" rx="8.5" ry="6"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',drop:'<path d="M14.5 5.5l4 4M17 3l4 4-2 2-4-4zM15 7l-9 9-1 4 4-1 9-9"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'
+};
+const ic=(n,c='ic')=>`<svg class="${c}" viewBox="0 0 24 24">${IC[n]}</svg>`;
+const chev=id=>`<button class="chev" data-menu="${id}" aria-haspopup="dialog" aria-expanded="${S.menu===id}" aria-label="Settings"><svg viewBox="0 0 10 10"><path d="M2 3.5l3 3 3-3"/></svg></button>`;
+
+/* ---------- tray ---------- */
+function renderTray(){
+  const a=S.active,on=id=>a===id?' on':'';
+  const t=(id,icon,title,menu)=>`<div class="tool${on(id)}"><button class="tb" data-sel="${id}" aria-pressed="${a===id}" title="${title}">${icon}</button>${menu?chev(id):''}</div>`;
+  $('#tray').innerHTML=
+    `<div class="tool"><button class="tb" data-cmd="undo" title="Undo (Ctrl+Z)" ${S.undo.length?'':'disabled'}>${ic('undo')}</button></div>`+
+    `<div class="tool"><button class="tb" data-cmd="redo" title="Redo (Ctrl+Shift+Z)" ${S.redo.length?'':'disabled'}>${ic('redo')}</button></div><span class="sep"></span>`+
+    t('hand',ic('hand'),'Scroll (V)')+t('eraser',ic('eraser'),'Eraser (E)',1)+t('text',ic('text'),'Text (T)',1)+t('shape',ic(S.shape.shape),SHAPES[S.shape.shape]+' (S)',1)+'<span class="sep"></span>'+
+    S.pens.map((p,i)=>`<div class="tool pen${on(p.id)}"><button class="tb" data-sel="${p.id}" aria-pressed="${a===p.id}" title="${KINDS[p.kind].name} ${i<9?'('+(i+1)+')':''}">${penIcon(p.kind,p.color)}</button>${chev(p.id)}</div>`).join('')+
+    `<div class="tool add"><button class="tb" data-cmd="add" title="Add a pen">${ic('plus')}</button></div>`;
+  document.body.dataset.tool=kindOf(a);
+}
+function select(id){if(!tool(id)&&id!=='hand')return;S.active=id;persist();renderTray()}
+$('#tray').addEventListener('click',e=>{
+  const m=e.target.closest('[data-menu]');if(m){const id=m.dataset.menu;if(S.active!==id)select(id);S.menu===id?closeMenu():openMenu(id);return}
+  const b=e.target.closest('[data-sel]');if(b){select(b.dataset.sel);if(S.menu&&S.menu!==b.dataset.sel)closeMenu();return}
+  const c=e.target.closest('[data-cmd]');if(!c)return;
+  if(c.dataset.cmd==='undo')undo();else if(c.dataset.cmd==='redo')redo();
+  else{const last=S.pens[S.pens.length-1]||{},p={id:'p'+Date.now().toString(36),kind:'pen',color:'#1a1a1a',size:1.5};S.pens.push(p);select(p.id);openMenu(p.id);const tr=$('#tray');tr.scrollLeft=tr.scrollWidth}
+});
+
+/* ---------- settings menu ---------- */
+const menu=$('#menu');
+function previewSvg(t,k){
+  const w=k==='hl'?t.size:k==='text'?0:t.size;
+  if(k==='text')return`<svg viewBox="0 0 240 44"><text x="14" y="${22+t.size*.35}" font-family="Helvetica,Arial,sans-serif" font-size="${t.size*1.3}" fill="${t.color}">Aa — sample note</text></svg>`;
+  if(k==='shape'){const s={line:'<path d="M30 34L210 10"/>',arrow:'<path d="M30 34L210 10M196 6l14 4-10 10"/>',rect:'<rect x="40" y="8" width="160" height="28" rx="1"/>',ellipse:'<ellipse cx="120" cy="22" rx="80" ry="14"/>'}[t.shape];return`<svg viewBox="0 0 240 44" fill="none" stroke="${t.color}" stroke-width="${t.size*1.4}" stroke-linecap="round" stroke-linejoin="round">${s}</svg>`}
+  const op=k==='hl'?.45:k==='pencil'?.75:1,dash=k==='pencil'?'stroke-dasharray="1 1.4"':'';
+  return`<svg viewBox="0 0 240 44"><path d="M16 24C46 6 62 6 82 22S124 40 150 22 196 6 224 22" fill="none" stroke="${t.color}" stroke-width="${Math.max(1,w*1.4)}" stroke-linecap="round" opacity="${op}" ${dash} style="mix-blend-mode:multiply"/></svg>`;
+}
+function colourSection(t){
+  const sw=c=>`<button class="cl" data-act="color" data-v="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${c.toLowerCase()===String(t.color).toLowerCase()}"></button>`;
+  return(S.recent.length?`<div class="ms"><span class="ml">Recent colours</span><div class="recent">${S.recent.map(sw).join('')}</div></div>`:'')+
+    `<div class="ms"><span class="ml">Colours</span><div class="cols">${PALETTE.map(sw).join('')}</div></div>`+
+    `<label class="mi"><span class="wheel"></span>More colours…<input type="color" id="more" value="${esc(t.color)}" style="position:absolute;opacity:0;width:1px;height:1px"></label>`+
+    (window.EyeDropper?`<button class="mi" data-act="eyedrop">${ic('drop','')}Eyedropper</button>`:'');
+}
+function buildMenu(id){
+  const t=tool(id),k=kindOf(id);let h='';
+  if(k==='pen'){
+    const sizes=KINDS[t.kind].sizes,mx=sizes[4];
+    h+=`<div class="mh">${KINDS[t.kind].name}<small>${S.pens.indexOf(t)<9?'Key '+(S.pens.indexOf(t)+1):''}</small></div><div class="prev">${previewSvg(t,t.kind)}</div>`+
+      `<div class="ms"><span class="ml">Type</span><div class="seg">${Object.entries(KINDS).map(([v,o])=>`<button data-act="kind" data-v="${v}" aria-pressed="${t.kind===v}">${o.short||o.name}</button>`).join('')}</div></div>`+
+      `<div class="ms"><span class="ml">Thickness</span><div class="thick"><button class="pm" data-act="dec" aria-label="Thinner">−</button>${sizes.map(s=>{const d=Math.round(4+s/mx*14);return`<button data-act="size" data-v="${s}" aria-pressed="${Math.abs(t.size-s)<.01}" aria-label="${s} pt"><i style="width:${d}px;height:${d}px"></i></button>`}).join('')}<button class="pm" data-act="inc" aria-label="Thicker">+</button></div><div class="val">${+t.size.toFixed(2)} pt</div></div>`+
+      colourSection(t)+(S.pens.length>1?`<button class="mi danger" data-act="delete">${ic('trash','')}Delete tool</button>`:'');
+  }else if(k==='shape'){
+    h+=`<div class="mh">Shapes<small>Shift snaps angles</small></div><div class="prev">${previewSvg(t,'shape')}</div>`+
+      `<div class="ms"><span class="ml">Shape</span><div class="seg">${Object.entries(SHAPES).map(([v,n])=>`<button data-act="shape" data-v="${v}" aria-pressed="${t.shape===v}">${n}</button>`).join('')}</div></div>`+
+      `<div class="ms"><span class="ml">Thickness</span><div class="thick"><button class="pm" data-act="dec" aria-label="Thinner">−</button>${[1,1.5,2,3,4.5].map(s=>{const d=Math.round(4+s/4.5*14);return`<button data-act="size" data-v="${s}" aria-pressed="${Math.abs(t.size-s)<.01}" aria-label="${s} pt"><i style="width:${d}px;height:${d}px"></i></button>`}).join('')}<button class="pm" data-act="inc" aria-label="Thicker">+</button></div><div class="val">${+t.size.toFixed(2)} pt</div></div>`+colourSection(t);
+  }else if(k==='text'){
+    h+=`<div class="mh">Text<small>Enter to place</small></div><div class="prev">${previewSvg(t,'text')}</div>`+
+      `<div class="ms"><span class="ml">Size</span><div class="seg">${TEXTS.map(s=>`<button data-act="size" data-v="${s}" aria-pressed="${t.size===s}">${s}</button>`).join('')}</div></div>`+colourSection(t);
+  }else if(k==='eraser'){
+    h+=`<div class="mh">Eraser<small>Removes whole marks</small></div>`+
+      `<div class="ms"><span class="ml">Size</span><div class="seg">${ERASE.map((o,i)=>`<button data-act="size" data-v="${i}" aria-pressed="${t.size===i}">${o.n}</button>`).join('')}</div></div>`+
+      `<button class="mi danger" data-act="clear">${ic('trash','')}Clear marks on page ${S.cp+1}</button>`;
+  }
+  menu.innerHTML=h;
+}
+function placeMenu(){
+  const a=document.querySelector(`[data-menu="${S.menu}"]`);if(!a)return closeMenu();
+  const r=a.getBoundingClientRect(),w=menu.offsetWidth,top=r.bottom+8;
+  menu.style.top=top+'px';menu.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w/2-10))+'px';menu.style.maxHeight=(innerHeight-top-12)+'px';
+}
+function openMenu(id){S.menu=id;buildMenu(id);menu.hidden=false;renderTray();placeMenu()}
+function closeMenu(){if(!S.menu)return;S.menu=null;menu.hidden=true;renderTray()}
+function refresh(){persist();renderTray();if(S.menu){const st=menu.scrollTop;buildMenu(S.menu);placeMenu();menu.scrollTop=st}}
+function addRecent(c){c=c.toLowerCase();S.recent=[c,...S.recent.filter(x=>x!==c)].slice(0,8)}
+function setColor(c,keep){const t=tool(S.menu);if(!t)return;t.color=c;if(keep)addRecent(c);refresh()}
+menu.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;const t=tool(S.menu),act=b.dataset.act,v=b.dataset.v;if(!t)return;
+  if(act==='color')return setColor(v,true);
+  if(act==='kind'){t.kind=v;const s=KINDS[v].sizes;t.size=s.reduce((x,y)=>Math.abs(y-t.size)<Math.abs(x-t.size)?y:x,s[1]);if(v==='hl'&&/^#(000000|1a1a1a|3a3a3a)$/i.test(t.color))t.color='#ffd400';return refresh()}
+  if(act==='size'){t.size=+v;return refresh()}
+  if(act==='shape'){t.shape=v;return refresh()}
+  if(act==='inc'||act==='dec'){const st=t.kind==='hl'?2:.25;t.size=Math.max(.25,Math.min(40,+(t.size+(act==='inc'?st:-st)).toFixed(2)));return refresh()}
+  if(act==='delete'){const i=S.pens.indexOf(t);S.pens.splice(i,1);S.active=S.pens[Math.max(0,i-1)].id;S.menu=null;menu.hidden=true;persist();renderTray();return toast('Pen removed')}
+  if(act==='clear'){closeMenu();return clearPage()}
+  if(act==='eyedrop'){menu.hidden=true;try{const r=await new EyeDropper().open();menu.hidden=false;setColor(r.sRGBHex.startsWith('#')?r.sRGBHex:'#'+r.sRGBHex.match(/\d+/g).slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join(''),true)}catch(err){menu.hidden=false}}
+});
+menu.addEventListener('input',e=>{if(e.target.id==='more'){const t=tool(S.menu);if(t){t.color=e.target.value;persist();renderTray();menu.querySelector('.prev')&&(menu.querySelector('.prev').innerHTML=previewSvg(t,kindOf(S.menu)==='pen'?t.kind:kindOf(S.menu)))}}});
+menu.addEventListener('change',e=>{if(e.target.id==='more')setColor(e.target.value,true)});
+addEventListener('pointerdown',e=>{if(S.menu&&!menu.contains(e.target)&&!e.target.closest('.chev'))closeMenu()});
+addEventListener('resize',()=>S.menu&&placeMenu());
+$('#tray').addEventListener('scroll',()=>S.menu&&placeMenu());
 
 /* ---------- drawing ---------- */
+const grain=new Map();
+function pencilStyle(x,c){
+  let cv=grain.get(c);
+  if(!cv){cv=document.createElement('canvas');cv.width=cv.height=48;const g=cv.getContext('2d'),im=g.createImageData(48,48),n=parseInt(c.slice(1),16);
+    for(let i=0;i<im.data.length;i+=4){im.data[i]=n>>16;im.data[i+1]=n>>8&255;im.data[i+2]=n&255;im.data[i+3]=Math.random()<.72?140+Math.random()*115:Math.random()*50}
+    g.putImageData(im,0,0);grain.set(c,cv)}
+  const p=x.createPattern(cv,'repeat'),m=x.getTransform(),k=Math.hypot(m.a,m.b)||1;
+  if(p.setTransform)p.setTransform(new DOMMatrix().scale(1/k));return p;
+}
+function strokePath(x,p){
+  x.beginPath();x.moveTo(p[0][0],p[0][1]);
+  if(p.length<3){for(const q of p)x.lineTo(q[0],q[1]);if(p.length===1)x.lineTo(p[0][0]+.01,p[0][1])}
+  else{for(let i=1;i<p.length-1;i++)x.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);const l=p[p.length-1];x.lineTo(l[0],l[1])}
+  x.stroke();
+}
 function drawItem(x,it){
   x.save();x.strokeStyle=x.fillStyle=it.c;x.lineWidth=it.s;x.lineCap=x.lineJoin='round';
-  if(it.t==='hl'){x.globalAlpha=.4;x.lineWidth=it.s*4;x.globalCompositeOperation='multiply'}
   if(it.pts){
-    const p=it.pts;x.beginPath();x.moveTo(p[0][0],p[0][1]);
-    if(p.length<3){for(const q of p)x.lineTo(q[0],q[1]);if(p.length===1)x.lineTo(p[0][0]+.01,p[0][1])}
-    else{for(let i=1;i<p.length-1;i++)x.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);const l=p[p.length-1];x.lineTo(l[0],l[1])}
-    x.stroke();
+    if(it.t==='hl'){x.globalAlpha=.4;x.globalCompositeOperation='multiply'}
+    else if(it.t==='marker')x.globalAlpha=.92;
+    else if(it.t==='pencil'){x.strokeStyle=pencilStyle(x,it.c);x.globalAlpha=.9}
+    strokePath(x,it.pts);
   }else if(it.t==='line'||it.t==='arrow'){
-    const[a,b]=[it.a,it.b];x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);
+    const a=it.a,b=it.b;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);
     if(it.t==='arrow'){const an=Math.atan2(b[1]-a[1],b[0]-a[0]),h=Math.max(9,it.s*4);for(const d of[-.45,.45]){x.moveTo(b[0],b[1]);x.lineTo(b[0]-h*Math.cos(an+d),b[1]-h*Math.sin(an+d))}}
     x.stroke();
-  }else if(it.t==='rect'){x.strokeRect(Math.min(it.a[0],it.b[0]),Math.min(it.a[1],it.b[1]),Math.abs(it.b[0]-it.a[0]),Math.abs(it.b[1]-it.a[1]))}
+  }else if(it.t==='rect')x.strokeRect(Math.min(it.a[0],it.b[0]),Math.min(it.a[1],it.b[1]),Math.abs(it.b[0]-it.a[0]),Math.abs(it.b[1]-it.a[1]));
+  else if(it.t==='ellipse'){x.beginPath();x.ellipse((it.a[0]+it.b[0])/2,(it.a[1]+it.b[1])/2,Math.abs(it.b[0]-it.a[0])/2,Math.abs(it.b[1]-it.a[1])/2,0,0,Math.PI*2);x.stroke()}
   else if(it.t==='text'){x.font=`${it.f}px Helvetica, Arial, sans-serif`;x.textBaseline='top';it.text.split('\n').forEach((l,i)=>x.fillText(l,it.x,it.y+i*it.f*1.2))}
   x.restore();
 }
@@ -149,43 +329,44 @@ function paint(p){
   const c=p.inkC,x=c.getContext('2d'),k=S.scale*dpr();
   x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(k,0,0,k,0,0);
   for(const it of p.items)drawItem(x,it);
-  if(S.cur&&S.cur.p===p)drawItem(x,S.cur.it);
+  if(S.cur&&S.cur.p===p&&S.cur.it)drawItem(x,S.cur.it);
 }
 function dseg(q,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=L?((q[0]-a[0])*dx+(q[1]-a[1])*dy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(q[0]-a[0]-t*dx,q[1]-a[1]-t*dy)}
 function hit(it,q,r){
-  const pad=r+(it.t==='hl'?it.s*2:it.s/2);
+  const pad=r+it.s/2;
   if(it.pts){const p=it.pts;if(p.length===1)return Math.hypot(q[0]-p[0][0],q[1]-p[0][1])<pad;for(let i=1;i<p.length;i++)if(dseg(q,p[i-1],p[i])<pad)return true;return false}
   if(it.t==='line'||it.t==='arrow')return dseg(q,it.a,it.b)<pad;
   if(it.t==='rect'){const a=it.a,b=it.b,c=[a[0],b[1]],d=[b[0],a[1]];return[[a,c],[c,b],[b,d],[d,a]].some(([u,v])=>dseg(q,u,v)<pad)}
+  if(it.t==='ellipse'){const cx=(it.a[0]+it.b[0])/2,cy=(it.a[1]+it.b[1])/2,rx=Math.abs(it.b[0]-it.a[0])/2||1,ry=Math.abs(it.b[1]-it.a[1])/2||1,d=Math.hypot((q[0]-cx)/rx,(q[1]-cy)/ry);return Math.abs(d-1)*Math.min(rx,ry)<pad}
   if(it.t==='text')return q[0]>it.x-r&&q[0]<it.x+it.w+r&&q[1]>it.y-r&&q[1]<it.y+it.h+r;
 }
 function measure(it){const x=document.createElement('canvas').getContext('2d');x.font=`${it.f}px Helvetica, Arial, sans-serif`;const ls=it.text.split('\n');it.w=Math.max(...ls.map(l=>x.measureText(l).width));it.h=ls.length*it.f*1.2;return it}
 
 /* ---------- history ---------- */
-function act(op){S.undo.push(op);S.redo=[];syncBtns()}
+function act(op){S.undo.push(op);S.redo=[];renderTray()}
 function apply(op,rev){
   const p=S.pages[op.p];
   if(op.op==='add'){if(rev)p.items.splice(p.items.indexOf(op.it),1);else p.items.push(op.it)}
   else if(op.op==='del'){if(rev)p.items.splice(op.i,0,op.it);else p.items.splice(p.items.indexOf(op.it),1)}
-  else if(op.op==='clear'){p.items=rev?op.items.slice():[]}
+  else if(op.op==='clear')p.items=rev?op.items.slice():[];
   paint(p);
 }
-function undo(){const o=S.undo.pop();if(o){apply(o,true);S.redo.push(o);syncBtns()}}
-function redo(){const o=S.redo.pop();if(o){apply(o,false);S.undo.push(o);syncBtns()}}
-$('#undo').onclick=undo;$('#redo').onclick=redo;
-$('#clear').onclick=()=>{const i=S.cp,p=S.pages[i];if(!p||!p.items.length)return toast('Nothing to clear on this page');act({op:'clear',p:i,items:p.items.slice()});p.items=[];paint(p);toast(`Cleared page ${i+1} — Undo brings it back`)};
+function undo(){const o=S.undo.pop();if(o){apply(o,true);S.redo.push(o);renderTray()}}
+function redo(){const o=S.redo.pop();if(o){apply(o,false);S.undo.push(o);renderTray()}}
+function clearPage(){const i=S.cp,p=S.pages[i];if(!p||!p.items.length)return toast('Nothing to clear on this page');act({op:'clear',p:i,items:p.items.slice()});p.items=[];paint(p);toast(`Cleared page ${i+1} — Undo brings it back`)}
 
 /* ---------- pointer input ---------- */
 function ptOf(p,e){const r=p.inkC.getBoundingClientRect();return[(e.clientX-r.left)/S.scale,(e.clientY-r.top)/S.scale]}
-function eraseAt(p,q){const r=Math.max(6/S.scale,S.size*1.5);for(let i=p.items.length-1;i>=0;i--){const it=p.items[i];if(hit(it,q,r)){p.items.splice(i,1);act({op:'del',p:p.i,it,i});paint(p)}}}
+function eraseAt(p,q){const r=Math.max(4/S.scale,ERASE[S.eraser.size].r);for(let i=p.items.length-1;i>=0;i--){const it=p.items[i];if(hit(it,q,r)){p.items.splice(i,1);act({op:'del',p:p.i,it,i});paint(p)}}}
 function bindInk(p){
   const c=p.inkC;
   c.addEventListener('pointerdown',e=>{
-    const t=S.tool;if(t==='hand'||e.button>0)return;
-    if(t==='text'){e.preventDefault();return textAt(p,ptOf(p,e))}
+    const id=S.active,k=kindOf(id);if(k==='hand'||e.button>0)return;
+    if(k==='text'){e.preventDefault();return textAt(p,ptOf(p,e))}
     c.setPointerCapture(e.pointerId);const q=ptOf(p,e);
-    if(t==='erase'){S.cur={p,erase:true};eraseAt(p,q);return}
-    const it=t==='pen'||t==='hl'?{t,c:t==='hl'?S.hl:S.ink,s:S.size,pts:[q]}:{t,c:S.ink,s:S.size,a:q,b:q};
+    if(k==='eraser'){S.cur={p,erase:true};eraseAt(p,q);return}
+    const t=tool(id);
+    const it=k==='pen'?{t:t.kind,c:t.color,s:t.size,pts:[q]}:{t:t.shape,c:t.color,s:t.size,a:q,b:q};
     S.cur={p,it};paint(p);
   });
   c.addEventListener('pointermove',e=>{
@@ -193,22 +374,25 @@ function bindInk(p){
     const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
     if(cur.erase){for(const ev of evs)eraseAt(p,ptOf(p,ev));return}
     if(cur.it.pts){for(const ev of evs){const q=ptOf(p,ev),l=cur.it.pts[cur.it.pts.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>.6/S.scale)cur.it.pts.push(q)}}
-    else{let q=ptOf(p,e);if(e.shiftKey&&cur.it.t!=='rect'){const a=cur.it.a,an=Math.round(Math.atan2(q[1]-a[1],q[0]-a[0])/(Math.PI/4))*Math.PI/4,d=Math.hypot(q[0]-a[0],q[1]-a[1]);q=[a[0]+d*Math.cos(an),a[1]+d*Math.sin(an)]}cur.it.b=q}
+    else{let q=ptOf(p,e);const a=cur.it.a;
+      if(e.shiftKey&&(cur.it.t==='line'||cur.it.t==='arrow')){const an=Math.round(Math.atan2(q[1]-a[1],q[0]-a[0])/(Math.PI/4))*Math.PI/4,d=Math.hypot(q[0]-a[0],q[1]-a[1]);q=[a[0]+d*Math.cos(an),a[1]+d*Math.sin(an)]}
+      else if(e.shiftKey){const d=Math.max(Math.abs(q[0]-a[0]),Math.abs(q[1]-a[1]));q=[a[0]+Math.sign(q[0]-a[0])*d,a[1]+Math.sign(q[1]-a[1])*d]}
+      cur.it.b=q}
     paint(p);
   });
   const end=()=>{const cur=S.cur;if(!cur||cur.p!==p)return;S.cur=null;
-    if(cur.it){const it=cur.it;const tiny=it.a&&Math.hypot(it.b[0]-it.a[0],it.b[1]-it.a[1])<2;if(!tiny){p.items.push(it);act({op:'add',p:p.i,it})}paint(p)}};
+    if(cur.it){const it=cur.it,tiny=it.a&&Math.hypot(it.b[0]-it.a[0],it.b[1]-it.a[1])<2;if(!tiny){p.items.push(it);act({op:'add',p:p.i,it})}paint(p)}};
   c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
 }
 function textAt(p,q){
-  const f=8+S.size*2,ta=document.createElement('textarea'),col=S.ink;
+  const f=S.text.size,col=S.text.color,ta=document.createElement('textarea');
   ta.className='tbox';ta.rows=1;ta.placeholder='Type…';
   Object.assign(ta.style,{left:q[0]*S.scale+'px',top:q[1]*S.scale+'px',fontSize:f*S.scale+'px',color:col,width:'160px'});
   p.wrap.appendChild(ta);setTimeout(()=>ta.focus(),0);
   const grow=()=>{ta.style.width='0';ta.style.height='0';ta.style.width=Math.max(160,ta.scrollWidth+8)+'px';ta.style.height=ta.scrollHeight+'px'};
   ta.addEventListener('input',grow);grow();
   let done=false;const commit=keep=>{if(done)return;done=true;const v=ta.value.replace(/\s+$/,'');ta.remove();
-    if(keep&&v){const it=measure({t:'text',c:col,s:S.size,f,x:q[0],y:q[1],text:v});p.items.push(it);act({op:'add',p:p.i,it});paint(p)}};
+    if(keep&&v){const it=measure({t:'text',c:col,s:1,f,x:q[0],y:q[1],text:v});p.items.push(it);act({op:'add',p:p.i,it});paint(p)}};
   ta.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Escape')commit(false);else if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();commit(true)}});
   ta.addEventListener('blur',()=>commit(true));
 }
@@ -226,14 +410,11 @@ async function renderPdf(p){
 }
 function layout(){
   const k=S.scale,d=dpr();
-  for(const p of S.pages){
-    p.wrap.style.width=p.w*k+'px';p.wrap.style.height=p.h*k+'px';
-    p.inkC.width=Math.ceil(p.w*k*d);p.inkC.height=Math.ceil(p.h*k*d);paint(p);p.rs=0;
-  }
+  for(const p of S.pages){p.wrap.style.width=p.w*k+'px';p.wrap.style.height=p.h*k+'px';p.inkC.width=Math.ceil(p.w*k*d);p.inkC.height=Math.ceil(p.h*k*d);paint(p);p.rs=0}
   for(const p of S.pages){const r=p.wrap.getBoundingClientRect();if(r.bottom>-800&&r.top<innerHeight+800)renderPdf(p)}
-  syncBtns();
+  $('#zval').textContent=Math.round(S.scale*100)+'%';
 }
-function fitScale(){const mw=Math.max(...S.pages.map(p=>p.w));return Math.max(.3,Math.min(2,(document.documentElement.clientWidth-24)/mw))}
+function fitScale(){const mw=Math.max(...S.pages.map(p=>p.w));return Math.max(.3,Math.min(1.6,(document.documentElement.clientWidth-28)/mw))}
 function zoom(z){if(!S.pages.length)return;const f=(scrollY+60)/document.documentElement.scrollHeight;S.scale=Math.max(.3,Math.min(4,z));layout();scrollTo(0,f*document.documentElement.scrollHeight-60)}
 $('#zin').onclick=()=>zoom(S.scale*1.2);$('#zout').onclick=()=>zoom(S.scale/1.2);$('#fit').onclick=()=>zoom(fitScale());
 
@@ -244,30 +425,27 @@ async function load(bytes,name,label,sample){
     S.doc&&S.doc.destroy();S.doc=doc;S.bytes=bytes;S.name=name;S.undo=[];S.redo=[];S.pages=[];io.disconnect();
     main.innerHTML='';
     for(let i=0;i<doc.numPages;i++){
-      const pg=await doc.getPage(i+1),vp=pg.getViewport({scale:1});
-      const wrap=document.createElement('div');wrap.className='pg';wrap.dataset.i=i;
-      wrap.innerHTML=`<canvas></canvas><canvas class="ink"></canvas><span class="pnum">${i+1}</span>`;
-      main.appendChild(wrap);
+      const pg=await doc.getPage(i+1),vp=pg.getViewport({scale:1}),wrap=document.createElement('div');wrap.className='pg';wrap.dataset.i=i;
+      wrap.innerHTML=`<canvas></canvas><canvas class="ink"></canvas><span class="pnum">${i+1}</span>`;main.appendChild(wrap);
       const p={i,w:vp.width,h:vp.height,rot:pg.rotate||0,wrap,pdfC:wrap.children[0],inkC:wrap.children[1],items:[],rs:0};
       S.pages.push(p);bindInk(p);io.observe(wrap);
     }
-    if(sample)sample(S.pages);
+    if(sample)sample(S.pages);else document.body.classList.add('own');
     const note=document.createElement('p');note.className='note';
     note.textContent=sample?'This is a sample worksheet with sample marks. Open your own PDF, or drop one anywhere on the page.':'Marks stay in this tab until you save. Saving keeps the original pages and adds your marks on top.';
     main.appendChild(note);
-    $('#fname').textContent=label||name;S.scale=fitScale();layout();scrollTo(0,0);onScroll();
+    $('#fname').textContent=label||name;S.scale=fitScale();layout();renderTray();if(!sample)scrollTo(0,0);onScroll();
   }catch(e){console.error(e);toast(e&&e.name==='PasswordException'?'That PDF is password-protected and can’t be opened here.':'Couldn’t open that file. Is it a PDF?')}
 }
 async function openFile(f){if(!f)return;if(!/pdf$/i.test(f.type)&&!/\.pdf$/i.test(f.name))return toast('Please choose a PDF file');toast('Opening '+f.name+'…');await load(new Uint8Array(await f.arrayBuffer()),f.name)}
-$('#file').addEventListener('change',e=>{openFile(e.target.files[0]);e.target.value=''});
+for(const id of['#file','#file2'])$(id).addEventListener('change',e=>{openFile(e.target.files[0]);e.target.value=''});
 let dc=0;
 addEventListener('dragenter',e=>{if([...e.dataTransfer.types].includes('Files')){dc++;document.body.classList.add('dragging')}});
 addEventListener('dragleave',()=>{if(--dc<=0){dc=0;document.body.classList.remove('dragging')}});
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();dc=0;document.body.classList.remove('dragging');openFile(e.dataTransfer.files[0])});
-
 function onScroll(){
-  if(!S.pages.length)return;const mid=innerHeight*.45;let best=0,bd=1e9;
+  if(!S.pages.length)return;const mid=innerHeight*.5;let best=0,bd=1e9;
   S.pages.forEach((p,i)=>{const r=p.wrap.getBoundingClientRect(),d=r.top<=mid&&r.bottom>=mid?0:Math.min(Math.abs(r.top-mid),Math.abs(r.bottom-mid));if(d<bd){bd=d;best=i}});
   S.cp=best;$('#pageno').textContent=`Page ${best+1} of ${S.pages.length}`;
 }
@@ -275,8 +453,7 @@ addEventListener('scroll',onScroll,{passive:true});
 
 /* ---------- saving ---------- */
 $('#save').onclick=async()=>{
-  if(!S.bytes)return;
-  const btn=$('#save');btn.disabled=true;btn.textContent='Saving…';
+  if(!S.bytes)return;const btn=$('#save');btn.disabled=true;btn.textContent='Saving…';
   try{
     const pdf=await PDFLib.PDFDocument.load(S.bytes,{ignoreEncryption:true}),pages=pdf.getPages();
     for(const p of S.pages){
@@ -284,17 +461,13 @@ $('#save').onclick=async()=>{
       const pg=pages[p.i],box=pg.getCropBox(),W=box.width,H=box.height,K=3,rot=((p.rot%360)+360)%360;
       const c=document.createElement('canvas');c.width=Math.ceil(W*K);c.height=Math.ceil(H*K);const x=c.getContext('2d');
       const m={0:[1,0,0,1,0,0],90:[0,-1,1,0,0,H],180:[-1,0,0,-1,W,H],270:[0,1,-1,0,W,0]}[rot]||[1,0,0,1,0,0];
-      x.setTransform(...m.map(v=>v*K));
-      for(const it of p.items)drawItem(x,it);
-      const blob=await new Promise(r=>c.toBlob(r,'image/png'));
-      const img=await pdf.embedPng(await blob.arrayBuffer());
+      x.setTransform(...m.map(v=>v*K));for(const it of p.items)drawItem(x,it);
+      const blob=await new Promise(r=>c.toBlob(r,'image/png')),img=await pdf.embedPng(await blob.arrayBuffer());
       pg.drawImage(img,{x:box.x,y:box.y,width:W,height:H});
     }
-    const out=await pdf.save();
-    const url=URL.createObjectURL(new Blob([out],{type:'application/pdf'})),a=document.createElement('a');
+    const out=await pdf.save(),url=URL.createObjectURL(new Blob([out],{type:'application/pdf'})),a=document.createElement('a');
     a.href=url;a.download=S.name.replace(/\.pdf$/i,'')+' - marked up.pdf';document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
-    toast('Saved to your downloads');
+    setTimeout(()=>URL.revokeObjectURL(url),60000);toast('Saved to your downloads');
   }catch(e){console.error(e);toast('Couldn’t save this PDF')}finally{btn.disabled=false;btn.textContent='Save PDF'}
 };
 
@@ -302,13 +475,25 @@ $('#save').onclick=async()=>{
 addEventListener('keydown',e=>{
   if(e.target.closest('input,textarea'))return;
   const mod=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+  if(k==='escape')return closeMenu();
   if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo();return}
   if(mod&&k==='y'){e.preventDefault();redo();return}
   if(mod&&k==='s'){e.preventDefault();$('#save').click();return}
   if(mod)return;
-  const map={v:'hand',p:'pen',h:'hl',t:'text',l:'line',a:'arrow',r:'rect',e:'erase'};
-  if(map[k])setTool(map[k]);else if(k==='+'||k==='=')zoom(S.scale*1.2);else if(k==='-')zoom(S.scale/1.2);
+  const map={v:'hand',e:'eraser',t:'text',s:'shape'};
+  if(map[k])select(map[k]);else if(/^[1-9]$/.test(k)&&S.pens[+k-1])select(S.pens[+k-1].id);
+  else if(k==='+'||k==='=')zoom(S.scale*1.2);else if(k==='-')zoom(S.scale/1.2);
 });
+
+/* ---------- feature tiles ---------- */
+$('#tiles').innerHTML=[
+  [penIcon('pen','#e81123'),'Pens and pencils','Add as many as you like, each with its own colour and thickness'],
+  [penIcon('hl','#ffd400'),'Highlighters','See-through ink that never hides the text'],
+  [`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">${IC.text}</svg>`,'Typed notes','Click anywhere and type'],
+  [`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">${IC.arrow}</svg>`,'Arrows and shapes','Lines, arrows, boxes and ovals'],
+  [`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">${IC.undo}</svg>`,'Undo anything','Every mark can be undone and redone'],
+  [`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>`,'Private','Files never leave your device']
+].map(([i,b,s])=>`<div class="tile">${i}<b>${b}</b><span>${s}</span></div>`).join('');
 
 /* ---------- sample worksheet ---------- */
 async function samplePdf(){
@@ -328,18 +513,20 @@ async function samplePdf(){
   return d.save();
 }
 function sampleMarks(pages){
-  const p=pages[0],B='#1f5fd1',R='#d6312b';
-  p.items.push({t:'hl',c:'#ffd400',s:4,pts:[[181,118],[243,118]]});
+  const p=pages[0],B='#004e8c',R='#e81123';
+  p.items.push({t:'hl',c:'#ffd400',s:14,pts:[[181,118],[233,118]]});
   [['t = 2v sinθ / g = 2(18)(0.574) / 9.81 ≈ 2.10 s',430],['H = (v sinθ)² / 2g = 10.32² / 19.62 ≈ 5.43 m',462],['R = v² sin 2θ / g = 324(0.940) / 9.81 ≈ 31.0 m',494]]
-    .forEach(([text,y])=>p.items.push(measure({t:'text',c:B,s:3,f:13,x:74,y,text})));
+    .forEach(([text,y])=>p.items.push(measure({t:'text',c:B,s:1,f:13,x:74,y,text})));
   p.items.push({t:'arrow',c:R,s:2,a:[408,176],b:[300,189]});
-  p.items.push(measure({t:'text',c:R,s:3,f:13,x:412,y:166,text:'H ≈ 5.4 m'}));
+  p.items.push(measure({t:'text',c:R,s:1,f:13,x:412,y:166,text:'H ≈ 5.4 m'}));
   p.items.push({t:'line',c:R,s:1.5,a:[90,330],b:[490,330]});
-  p.items.push(measure({t:'text',c:R,s:3,f:12,x:250,y:336,text:'R ≈ 31 m'}));
-  p.items.push({t:'pen',c:R,s:2.5,pts:[[462,497],[468,503],[474,509],[482,498],[492,484],[502,470]]});
+  p.items.push(measure({t:'text',c:R,s:1,f:12,x:250,y:336,text:'R ≈ 31 m'}));
+  p.items.push({t:'ellipse',c:'#00893e',s:1.5,a:[184,71],b:[266,93]});
+  p.items.push({t:'pencil',c:'#3a3a3a',s:1.5,pts:[[462,497],[468,503],[474,509],[482,498],[492,484],[502,470]]});
 }
 
-setTool('pen');syncBtns();
+if(!tool(S.active)&&S.active!=='hand')S.active=S.pens[0].id;
+renderTray();
 if(!window.pdfjsLib||!window.PDFLib){$('#pages').innerHTML='<p class="note">The PDF reader couldn’t load. Check your connection and reload the page.</p>';$('#fname').textContent='Not loaded'}
 else samplePdf().then(b=>load(new Uint8Array(b),'Tutorial 4.pdf','Sample worksheet',sampleMarks));
 }
